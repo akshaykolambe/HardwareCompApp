@@ -256,8 +256,36 @@ CREATE TABLE `suppliers` (
 
 LOCK TABLES `suppliers` WRITE;
 /*!40000 ALTER TABLE `suppliers` DISABLE KEYS */;
-INSERT INTO `suppliers` VALUES (1,'TechSource Distributors','Amit Sharma','9876501001','amit@techsource.com','Pune'),(2,'Prime Components','Neha Patil','9876501002','neha@primecomponents.com','Mumbai'),(3,'Digital Hardware Hub','Rahul Mehta','9876501003','rahul@digitalhub.com','Nashik'),(4,'NextGen Systems Supply','Priya Shah','9876501004','priya@nextgen.com','Bengaluru'),(5,'Universal IT Traders','Karan Joshi','9876501005','karan@universalit.com','Delhi');
+INSERT INTO `suppliers` VALUES (1,'TechSource Distributors','Amit Sharma','9876501001','amit@techsource.com','Pune'),(2,'Prime Components','Neha Patil','9876501002','neha@primecomponents.com','Mumbai'),(3,'Digital Hardware Hub','Rahul Mehta','9876501003','rahul@digitalhub.com','Nashik'),(4,'NextGen Systems Supply','Priya Shah','9876501004','priya@nextgen.com','Bengaluru'),(5,'Universal IT Traders','Karan Joshi','9876501005','karan@universalit.com','Delhi'),(6,'Reddy Enterprises','Koushik BoddiReddy','8567698116','reddy@koushik.com','Pidicilla');
 /*!40000 ALTER TABLE `suppliers` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `users`
+--
+
+DROP TABLE IF EXISTS `users`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `users` (
+  `user_id` int NOT NULL AUTO_INCREMENT,
+  `username` varchar(50) NOT NULL,
+  `password_hash` varchar(255) NOT NULL,
+  `role` enum('admin','user') NOT NULL DEFAULT 'user',
+  `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`user_id`),
+  UNIQUE KEY `username` (`username`)
+) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `users`
+--
+
+LOCK TABLES `users` WRITE;
+/*!40000 ALTER TABLE `users` DISABLE KEYS */;
+INSERT INTO `users` VALUES (1,'admin','scrypt:32768:8:1$l6UF16fWJOr2rs8k$cb8b3ec19e2cf18a4cecd5f19866d25af157b34c7b9d909fd8c71e5d1b25011d26c157a8f6117eb167f14bccdefac7e43bb8f2d684ddc064af12163feea93b92','admin','2026-12-04 14:06:36'),(2,'user_1','scrypt:32768:8:1$B0IpScM3yGqclNRo$e1589b3308dced7739f7b500903622eca00d14e9c038a899aa9edda92bb7c679e4b60b9c1649b7f479a50185dd15081e38c13576cb9cb635d1f7994de6532c37','user','2026-12-04 14:22:40');
+/*!40000 ALTER TABLE `users` ENABLE KEYS */;
 UNLOCK TABLES;
 /*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
 
@@ -269,4 +297,4 @@ UNLOCK TABLES;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed on 2026-12-04 19:12:36
+-- Dump completed on 2026-12-04 22:23:37

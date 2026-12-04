@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+  <h4 class="fw-bold mb-0">⚙ Admin Settings — User Management</h4>
+  <form method="GET" class="d-flex gap-2">
+    <select name="sort" class="form-select form-select-sm">
+      {% for col, label in [('user_id','Sort: ID'), ('username','Sort: Username'), ('role','Sort: Role'), ('created_at','Sort: Created')] %}
+        <option value="{{ col }}" {% if sort == col %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+    <select name="order" class="form-select form-select-sm">
+      <option value="asc" {% if order == 'asc' %}selected{% endif %}>Ascending</option>
+      <option value="desc" {% if order == 'desc' %}selected{% endif %}>Descending</option>
+    </select>
+    <button class="btn btn-yellow btn-sm">Sort</button>
+  </form>
+</div>
+
+<!-- Add New User -->
+<div class="card card-light p-3 mb-4">
+  <h6 class="text-amber fw-bold mb-3">+ Add New User</h6>
+  <form method="POST" class="row g-2">
+    <input type="hidden" name="action" value="add_user">
+    <div class="col-md-4"><input type="text" name="username" class="form-control form-control-sm" placeholder="Username" required></div>
+    <div class="col-md-4"><input type="password" name="password" class="form-control form-control-sm" placeholder="Password" required></div>
+    <div class="col-md-2">
+      <select name="role" class="form-select form-select-sm">
+        <option value="user">User (View Only)</option>
+        <option value="admin">Admin (Full CRUD)</option>
+      </select>
+    </div>
+    <div class="col-md-2"><button class="btn btn-yellow btn-sm w-100">Create User</button></div>
+  </form>
+</div>
+
+<!-- Existing Users -->
+<div class="table-responsive card card-light">
+  <table class="table table-yellow table-hover align-middle mb-0">
+    <thead>
+      <tr><th>ID</th><th>Username</th><th>Role & Reset Password</th><th>Created</th><th>Delete</th></tr>
+    </thead>
+    <tbody>
+      {% for u in users %}
+      <tr>
+        <td>{{ u.user_id }}</td>
+        <td class="fw-semibold text-amber">{{ u.username }}</td>
+        <td>
+          <form method="POST" class="d-flex gap-2">
+            <input type="hidden" name="action" value="update_user">
+            <input type="hidden" name="user_id" value="{{ u.user_id }}">
+            <select name="role" class="form-select form-select-sm" style="max-width:130px;">
+              <option value="user" {% if u.role == 'user' %}selected{% endif %}>User</option>
+              <option value="admin" {% if u.role == 'admin' %}selected{% endif %}>Admin</option>
+            </select>
+            <input type="password" name="new_password" class="form-control form-control-sm" placeholder="New password (optional)">
+            <button class="btn btn-outline-yellow btn-sm">Update</button>
+          </form>
+        </td>
+        <td class="small text-muted">{{ u.created_at }}</td>
+        <td>
+          {% if u.user_id != session.get('user_id') %}
+          <form method="POST">
+            <input type="hidden" name="action" value="delete_user">
+            <input type="hidden" name="user_id" value="{{ u.user_id }}">
+            <button class="btn btn-outline-danger btn-sm">Delete</button>
+          </form>
+          {% else %}
+          <span class="badge bg-secondary">Active</span>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h4 class="fw-bold mb-0">📦 Live Stocks</h4>
+  <a href="{{ url_for('home') }}" class="btn btn-outline-dark btn-sm">← Back to Home</a>
+</div>
+
+<form method="GET" action="{{ url_for('stocks_page') }}" class="row g-2 mb-3">
+  <div class="col-md-5">
+    <input type="text" name="q" value="{{ q }}" class="form-control" placeholder="Search stocks by model, product name, or brand...">
+  </div>
+  <div class="col-md-3">
+    <select name="sort" class="form-select">
+      {% for col, label in [('stock_id','Sort: Stock ID'), ('model_number','Sort: Model Number'), ('product_name','Sort: Product Name'), ('brand','Sort: Brand'), ('category','Sort: Category'), ('price','Sort: Price'), ('quantity_available','Sort: Qty Available')] %}
+        <option value="{{ col }}" {% if sort == col %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="col-md-2">
+    <select name="order" class="form-select">
+      <option value="desc" {% if order == 'desc' %}selected{% endif %}>Descending</option>
+      <option value="asc" {% if order == 'asc' %}selected{% endif %}>Ascending</option>
+    </select>
+  </div>
+  <div class="col-md-2 d-flex gap-2">
+    <button type="submit" class="btn btn-yellow w-100">Apply</button>
+    <a href="{{ url_for('stocks_page') }}" class="btn btn-outline-secondary">Reset</a>
+  </div>
+</form>
+
+<div class="table-responsive card card-light">
+  <table class="table table-yellow table-hover align-middle mb-0">
+    <thead>
+      <tr>
+        <th>Stock ID</th><th>Model Number</th><th>Product Name</th><th>Brand</th><th>Category</th><th>Price (INR)</th><th>Qty Available</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for s in stocks %}
+      <tr>
+        <td>{{ s.stock_id }}</td>
+        <td><code>{{ s.model_number }}</code></td>
+        <td>{{ s.product_name }}</td>
+        <td>{{ s.brand }}</td>
+        <td>{{ s.category }}</td>
+        <td class="text-amber fw-semibold">₹{{ "{:,.2f}".format(s.price or 0) }}</td>
+        <td><span class="badge {% if s.quantity_available > 0 %}bg-warning text-dark{% else %}bg-secondary{% endif %} fs-6">{{ s.quantity_available }}</span></td>
+      </tr>
+      {% else %}
+      <tr><td colspan="7" class="text-center text-muted py-4">No stock records found.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<div class="d-flex justify-content-between align-items-center mt-3">
+  <a class="btn btn-outline-yellow btn-sm {% if page <= 1 %}disabled{% endif %}" href="{{ url_for('stocks_page', q=q, sort=sort, order=order, page=page-1) }}">Previous</a>
+  <span class="small text-muted">Page <b class="text-dark">{{ page }}</b></span>
+  <a class="btn btn-outline-yellow btn-sm" href="{{ url_for('stocks_page', q=q, sort=sort, order=order, page=page+1) }}">Next</a>
+</div>
+{% endblock %}

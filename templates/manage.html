@@ -1,0 +1,172 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+  <h4 class="fw-bold mb-0">Manage {{ entity.replace('_', ' ').title() }}</h4>
+  <div class="d-flex gap-2 flex-wrap">
+    {% for e in ['products', 'product_items', 'brands', 'categories', 'suppliers'] %}
+      <a href="{{ url_for('manage', entity=e) }}" class="btn btn-sm {% if entity == e %}btn-yellow{% else %}btn-outline-yellow{% endif %}">
+        {{ e.replace('_', ' ').title() }}
+      </a>
+    {% endfor %}
+  </div>
+</div>
+
+<!-- CREATE FORM -->
+<div class="card card-light p-3 mb-4">
+  <h6 class="text-amber fw-bold mb-3">+ Add New {{ entity.replace('_', ' ').title() }}</h6>
+  <form method="POST" class="row g-2">
+    <input type="hidden" name="action" value="create">
+    {% if entity == 'brands' %}
+      <div class="col-md-9"><input type="text" name="bname" class="form-control form-control-sm" placeholder="Brand Name" required></div>
+      <div class="col-md-3"><button class="btn btn-yellow btn-sm w-100">Add Brand</button></div>
+    {% elif entity == 'categories' %}
+      <div class="col-md-9"><input type="text" name="cname" class="form-control form-control-sm" placeholder="Category Name" required></div>
+      <div class="col-md-3"><button class="btn btn-yellow btn-sm w-100">Add Category</button></div>
+    {% elif entity == 'suppliers' %}
+      <div class="col-md-4"><input type="text" name="supplier_name" class="form-control form-control-sm" placeholder="Supplier Name" required></div>
+      <div class="col-md-4"><input type="text" name="contact_person" class="form-control form-control-sm" placeholder="Contact Person"></div>
+      <div class="col-md-4"><input type="text" name="phone" class="form-control form-control-sm" placeholder="Phone"></div>
+      <div class="col-md-5"><input type="email" name="email" class="form-control form-control-sm" placeholder="Email"></div>
+      <div class="col-md-5"><input type="text" name="address" class="form-control form-control-sm" placeholder="Address"></div>
+      <div class="col-md-2"><button class="btn btn-yellow btn-sm w-100">Add Supplier</button></div>
+    {% elif entity == 'products' %}
+      <div class="col-md-3"><input type="text" name="model_number" class="form-control form-control-sm" placeholder="Model Number" required></div>
+      <div class="col-md-3"><input type="text" name="product_name" class="form-control form-control-sm" placeholder="Product Name" required></div>
+      <div class="col-md-2"><input type="number" step="0.01" name="price" class="form-control form-control-sm" placeholder="Price (₹)" required></div>
+      <div class="col-md-2">
+        <select name="cat_id" class="form-select form-select-sm">{% for c in categories %}<option value="{{ c.cat_id }}">{{ c.cname }}</option>{% endfor %}</select>
+      </div>
+      <div class="col-md-2">
+        <select name="brand_id" class="form-select form-select-sm">{% for b in brands %}<option value="{{ b.brand_id }}">{{ b.bname }}</option>{% endfor %}</select>
+      </div>
+      <div class="col-12 text-end"><button class="btn btn-yellow btn-sm px-4">Add Product</button></div>
+    {% elif entity == 'product_items' %}
+      <div class="col-md-3"><input type="text" name="model_number" class="form-control form-control-sm" placeholder="Existing Model No" required></div>
+      <div class="col-md-3"><input type="text" name="serial_number" class="form-control form-control-sm" placeholder="Unique Serial No" required></div>
+      <div class="col-md-2">
+        <select name="supplier_id" class="form-select form-select-sm">{% for s in suppliers %}<option value="{{ s.supplier_id }}">{{ s.supplier_name }}</option>{% endfor %}</select>
+      </div>
+      <div class="col-md-2">
+        <select name="status" class="form-select form-select-sm">
+          <option value="AVAILABLE">AVAILABLE</option><option value="ASSIGNED">ASSIGNED</option>
+          <option value="DAMAGED">DAMAGED</option><option value="RETIRED">RETIRED</option>
+        </select>
+      </div>
+      <div class="col-md-2"><button class="btn btn-yellow btn-sm w-100">Add Unit</button></div>
+    {% endif %}
+  </form>
+</div>
+
+<!-- SEARCH + SORT BY -->
+<form method="GET" class="row g-2 mb-3">
+  <div class="col-md-5"><input type="text" name="q" value="{{ q }}" class="form-control form-control-sm" placeholder="Search {{ entity }}..."></div>
+  <div class="col-md-3">
+    <select name="sort" class="form-select form-select-sm">
+      {% for col in sort_options %}
+        <option value="{{ col }}" {% if sort == col %}selected{% endif %}>Sort: {{ col.replace('_', ' ').title() }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="col-md-2">
+    <select name="order" class="form-select form-select-sm">
+      <option value="desc" {% if order == 'desc' %}selected{% endif %}>Descending</option>
+      <option value="asc" {% if order == 'asc' %}selected{% endif %}>Ascending</option>
+    </select>
+  </div>
+  <div class="col-md-2 d-flex gap-2">
+    <button class="btn btn-yellow btn-sm w-100">Apply</button>
+    <a href="{{ url_for('manage', entity=entity) }}" class="btn btn-outline-secondary btn-sm">Reset</a>
+  </div>
+</form>
+
+<!-- TABLE -->
+<div class="table-responsive card card-light">
+  <table class="table table-yellow table-hover align-middle mb-0">
+    <thead>
+      <tr>
+        {% if entity in ['brands', 'categories'] %}<th>ID</th><th>Name (Edit)</th><th>Delete</th>
+        {% elif entity == 'suppliers' %}<th>ID</th><th>Supplier Details (Edit)</th><th>Delete</th>
+        {% elif entity == 'products' %}<th>ID</th><th>Model</th><th>Name & Price (₹)</th><th>Brand / Cat</th><th>Delete</th>
+        {% elif entity == 'product_items' %}<th>ID</th><th>Serial</th><th>Model</th><th>Supplier</th><th>Status (Edit)</th><th>Delete</th>
+        {% endif %}
+      </tr>
+    </thead>
+    <tbody>
+      {% for r in rows %}
+      <tr>
+        {% if entity == 'brands' %}
+          <td>{{ r.brand_id }}</td>
+          <td>
+            <form method="POST" class="d-flex gap-2"><input type="hidden" name="action" value="update"><input type="hidden" name="id" value="{{ r.brand_id }}">
+              <input type="text" name="bname" value="{{ r.bname }}" class="form-control form-control-sm">
+              <button class="btn btn-outline-yellow btn-sm">Save</button>
+            </form>
+          </td>
+          <td><form method="POST"><input type="hidden" name="action" value="delete"><input type="hidden" name="id" value="{{ r.brand_id }}"><button class="btn btn-outline-danger btn-sm">Delete</button></form></td>
+
+        {% elif entity == 'categories' %}
+          <td>{{ r.cat_id }}</td>
+          <td>
+            <form method="POST" class="d-flex gap-2"><input type="hidden" name="action" value="update"><input type="hidden" name="id" value="{{ r.cat_id }}">
+              <input type="text" name="cname" value="{{ r.cname }}" class="form-control form-control-sm">
+              <button class="btn btn-outline-yellow btn-sm">Save</button>
+            </form>
+          </td>
+          <td><form method="POST"><input type="hidden" name="action" value="delete"><input type="hidden" name="id" value="{{ r.cat_id }}"><button class="btn btn-outline-danger btn-sm">Delete</button></form></td>
+
+        {% elif entity == 'suppliers' %}
+          <td>{{ r.supplier_id }}</td>
+          <td>
+            <form method="POST" class="row g-1"><input type="hidden" name="action" value="update"><input type="hidden" name="id" value="{{ r.supplier_id }}">
+              <div class="col-md-3"><input type="text" name="supplier_name" value="{{ r.supplier_name }}" class="form-control form-control-sm"></div>
+              <div class="col-md-2"><input type="text" name="contact_person" value="{{ r.contact_person or '' }}" class="form-control form-control-sm"></div>
+              <div class="col-md-2"><input type="text" name="phone" value="{{ r.phone or '' }}" class="form-control form-control-sm"></div>
+              <div class="col-md-2"><input type="email" name="email" value="{{ r.email or '' }}" class="form-control form-control-sm"></div>
+              <div class="col-md-2"><input type="text" name="address" value="{{ r.address or '' }}" class="form-control form-control-sm"></div>
+              <div class="col-md-1"><button class="btn btn-outline-yellow btn-sm w-100">Save</button></div>
+            </form>
+          </td>
+          <td><form method="POST"><input type="hidden" name="action" value="delete"><input type="hidden" name="id" value="{{ r.supplier_id }}"><button class="btn btn-outline-danger btn-sm">Delete</button></form></td>
+
+        {% elif entity == 'products' %}
+          <td>{{ r.product_id }}</td>
+          <td><code>{{ r.model_number }}</code></td>
+          <td>
+            <form method="POST" class="d-flex gap-2"><input type="hidden" name="action" value="update"><input type="hidden" name="id" value="{{ r.product_id }}">
+              <input type="text" name="product_name" value="{{ r.product_name }}" class="form-control form-control-sm">
+              <input type="number" step="0.01" name="price" value="{{ r.price or 0 }}" class="form-control form-control-sm" style="max-width:120px;">
+              <button class="btn btn-outline-yellow btn-sm">Save</button>
+            </form>
+          </td>
+          <td class="small text-muted">{{ r.brand }} / {{ r.category }}</td>
+          <td><form method="POST"><input type="hidden" name="action" value="delete"><input type="hidden" name="id" value="{{ r.product_id }}"><button class="btn btn-outline-danger btn-sm">Delete</button></form></td>
+
+        {% elif entity == 'product_items' %}
+          <td>{{ r.item_id }}</td>
+          <td><code>{{ r.serial_number }}</code></td>
+          <td>{{ r.model_number }}</td>
+          <td>{{ r.supplier_name }}</td>
+          <td>
+            <form method="POST" class="d-flex gap-1"><input type="hidden" name="action" value="update"><input type="hidden" name="id" value="{{ r.item_id }}">
+              <select name="status" class="form-select form-select-sm">
+                {% for st in ['AVAILABLE', 'ASSIGNED', 'DAMAGED', 'RETIRED'] %}
+                  <option value="{{ st }}" {% if r.status == st %}selected{% endif %}>{{ st }}</option>
+                {% endfor %}
+              </select>
+              <button class="btn btn-outline-yellow btn-sm">Save</button>
+            </form>
+          </td>
+          <td><form method="POST"><input type="hidden" name="action" value="delete"><input type="hidden" name="id" value="{{ r.item_id }}"><button class="btn btn-outline-danger btn-sm">Delete</button></form></td>
+        {% endif %}
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<div class="d-flex justify-content-between align-items-center mt-3">
+  <a class="btn btn-outline-yellow btn-sm {% if page <= 1 %}disabled{% endif %}" href="{{ url_for('manage', entity=entity, q=q, sort=sort, order=order, page=page-1) }}">Previous</a>
+  <span class="small text-muted">Page <b class="text-dark">{{ page }}</b></span>
+  <a class="btn btn-outline-yellow btn-sm" href="{{ url_for('manage', entity=entity, q=q, sort=sort, order=order, page=page+1) }}">Next</a>
+</div>
+{% endblock %}

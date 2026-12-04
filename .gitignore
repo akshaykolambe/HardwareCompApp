@@ -1,0 +1,4 @@
+HardwareCompAppEnv/
+__pycache__/
+*.pyc
+.env
